@@ -195,9 +195,9 @@ const Attendancelogs = () => {
     const statusLowercase = Status?.toLowerCase();
 
     if (statusLowercase === "absent") {
-      return <Badge className={"bg-red-100 text-red-700"}>Absent</Badge>;
+      return <Badge className={"bg-red-100 text-red-700 hover:bg-gray-300"}>Absent</Badge>;
     } else if (statusLowercase === "present") {
-      return <Badge className={"bg-green-100 text-green-700"}>Present</Badge>;
+      return <Badge className={"bg-green-100 text-green-700 hover:bg-gray-300"}>Present</Badge>;
     } 
   };
 

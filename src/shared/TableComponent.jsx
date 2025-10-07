@@ -1,9 +1,9 @@
+import React, { useState } from "react";
+
 import {
   Pagination,
   PaginationContent,
-  PaginationEllipsis,
   PaginationItem,
-  PaginationLink,
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
@@ -17,17 +17,41 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-const TableComponent = ({ headers = [], data = [], customRenderers = {} }) => {
+const TableComponent = ({
+  headers = [],
+  data = [],
+  customRenderers = {},
+  isLoading = false,  // New prop for loading state
+}) => {
+  const itemsPerPage = 5;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const totalPages = Math.ceil(data.length / itemsPerPage);
+
+  const handlePageChange = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  const paginatedData = data.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  // Generate skeleton rows if loading
+  const skeletonRows = Array(itemsPerPage).fill(null);
+
   return (
-    <div>
-      <div className="my-2">
-        <Table className={"rounded-xl overflow-hidden border bg-gray-50 "}>
-          <TableHeader>
-            <TableRow className="bg-gray-50">
+    <div className="bg-white shadow rounded-xl">
+      <div className="p-4 ">
+        <Table className="rounded-xl overflow-hidden bg-white ">
+          <TableHeader className={""}>
+            <TableRow className=" ">
               {headers.map((header) => (
                 <TableHead
                   key={header.key}
-                  className="font-semibold text-gray-700 py-5"
+                  className="font-semibold text-gray-700"
                 >
                   {header.label}
                 </TableHead>
@@ -36,49 +60,72 @@ const TableComponent = ({ headers = [], data = [], customRenderers = {} }) => {
           </TableHeader>
 
           <TableBody>
-            {data.map((row, idx) => (
-              <TableRow key={idx}>
-                {headers.map((header) => (
-                  <TableCell key={header.key} className={"py-5"}>
-                    {customRenderers[header.key]
-                   
-                      ? customRenderers[header.key](row) // custom function coming from parent component for dynamic badges
-                      : row[header.key] ?? "-"}
-                  </TableCell>
+            {isLoading
+              ? // Show skeleton rows while loading
+                skeletonRows.map((_, idx) => (
+                  <TableRow key={`skeleton-${idx}`}>
+                    {headers.map((header) => (
+                      <TableCell key={header.key}>
+                        {/* Skeleton cell */}
+                        <div className="h-4 bg-gray-200 rounded animate-pulse w-full max-w-[80px]"></div>
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              : // Show real data rows
+                paginatedData.map((row, idx) => (
+                  <TableRow key={idx}>
+                    {headers.map((header) => (
+                      <TableCell key={header.key}>
+                        {customRenderers[header.key]
+                          ? customRenderers[header.key](row)
+                          : row[header.key] ?? "-"}
+                      </TableCell>
+                    ))}
+                  </TableRow>
                 ))}
-              </TableRow>
-            ))}
           </TableBody>
         </Table>
       </div>
 
-      {/* pagination */}
-      {/* <div className="">
-        <Pagination className={" "}>
-          <PaginationContent>
-            <PaginationItem>
-              <PaginationPrevious href="#" />
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#">1</PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#" isActive>
-                2
-              </PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#">3</PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationEllipsis />
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationNext href="#" />
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
-      </div> */}
+      {/* Pagination */}
+      {!isLoading && (
+        <div>
+          <Pagination className={"flex lg:justify-end justify-center md:my-5 p-5"}>
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handlePageChange(currentPage - 1);
+                  }}
+                  disabled={currentPage === 1}
+                >
+                  Previous
+                </PaginationPrevious>
+              </PaginationItem>
+
+              <PaginationItem>
+                <span className="px-4 py-2">
+                  {currentPage} of {totalPages}
+                </span>
+              </PaginationItem>
+
+              <PaginationItem>
+                <PaginationNext
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handlePageChange(currentPage + 1);
+                  }}
+                  disabled={currentPage === totalPages}
+                >
+                  Next
+                </PaginationNext>
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        </div>
+      )}
     </div>
   );
 };
